@@ -686,6 +686,15 @@ class DynamicsProcessingManager {
         if (!mbcEnabled) return
 
         try {
+            // Some ROMs switch the whole MBC stage off across pause or track changes; re-enable it, not just its bands (issue #154).
+            for (ch in 0..1) {
+                val stage = dp.getMbcByChannelIndex(ch)
+                if (!stage.isEnabled) {
+                    stage.isEnabled = true
+                    dp.setMbcByChannelIndex(ch, stage)
+                    Log.w(TAG, "MBC stage on channel $ch was off — switched back on (issue #154)")
+                }
+            }
             writeMbcBands(dp, bands, crossovers, mbcThresholdOffsetDb)
 
             // Readback
