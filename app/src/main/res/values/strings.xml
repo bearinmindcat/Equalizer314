@@ -463,6 +463,10 @@
     <string name="vs_needs_system_wide">Switch Channel Input to System-wide first</string>
     <string name="vs_needs_no_compat">Turn off Audio output compatibility first</string>
     <string name="reverb_unavailable">Reverb isn\'t available on this phone</string>
+    <string name="reset_settings">Reset settings</string>
+    <string name="reset_settings_desc">Put every setting back to default. Saved presets are kept.</string>
+    <string name="reset_settings_confirm">Every setting, including device and app assignments, goes back to how it was when you installed the app. The EQ turns off. Your saved presets are kept.</string>
+    <string name="settings_reset_done">Settings reset</string>
     <string name="vs_needs_record_permission">Virtual Surround needs the audio recording permission</string>
     <string name="vs_unsupported_file">Can\'t use this file (%1$s)</string>
     <string name="vs_notif_title">Virtual Surround on</string>

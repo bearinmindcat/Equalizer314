@@ -271,6 +271,61 @@ class  MainActivity : AppCompatActivity() {
     /** Set when the prefs were just replaced: onPause/onStop must not write this screen's stale state back. */
     private var discardStateOnTeardown = false
 
+    private fun showResetSettingsDialog() {
+        val density = resources.displayMetrics.density
+        val dialogView = android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.VERTICAL
+            setPadding((24 * density).toInt(), (20 * density).toInt(), (24 * density).toInt(), (16 * density).toInt())
+        }
+        dialogView.addView(android.widget.TextView(this).apply {
+            text = getString(R.string.reset_settings)
+            setTextColor(0xFFE2E2E2.toInt()); textSize = 20f
+            setPadding(0, 0, 0, (12 * density).toInt())
+        })
+        dialogView.addView(android.widget.TextView(this).apply {
+            text = getString(R.string.reset_settings_confirm)
+            setTextColor(0xFFAAAAAA.toInt()); textSize = 14f
+            setPadding(0, 0, 0, (16 * density).toInt())
+        })
+        dialogView.addView(android.view.View(this).apply {
+            layoutParams = android.widget.LinearLayout.LayoutParams(
+                android.widget.LinearLayout.LayoutParams.MATCH_PARENT, (1 * density).toInt()
+            ).apply { bottomMargin = (12 * density).toInt() }
+            setBackgroundColor(0xFF444444.toInt())
+        })
+        fun outlinedBtn(label: String, textColor: Int) =
+            com.google.android.material.button.MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                text = label
+                layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = (3 * density).toInt(); marginStart = (3 * density).toInt()
+                }
+                cornerRadius = (12 * density).toInt()
+                setTextColor(textColor)
+                strokeColor = android.content.res.ColorStateList.valueOf(0xFF444444.toInt())
+                strokeWidth = (1 * density).toInt()
+                setBackgroundColor(0x00000000)
+                insetTop = 0; insetBottom = 0
+            }
+        val resetBtn = outlinedBtn(getString(R.string.reset), 0xFFEF9A9A.toInt())
+        val cancelBtn = outlinedBtn(getString(R.string.cancel), 0xFFDDDDDD.toInt())
+        dialogView.addView(android.widget.LinearLayout(this).apply {
+            orientation = android.widget.LinearLayout.HORIZONTAL
+            addView(resetBtn); addView(cancelBtn)
+        })
+        val dialog = android.app.AlertDialog.Builder(this, R.style.Theme_Equalizer314_Dialog).setView(dialogView).create()
+        cancelBtn.setOnClickListener { dialog.dismiss() }
+        resetBtn.setOnClickListener {
+            dialog.dismiss()
+            // Power off first (EQ, per-app effects, reverb, virtual surround), then clear the settings and let the service reload them; presets stay.
+            startService(Intent(this, EqService::class.java).setAction(EqService.ACTION_STOP).putExtra(EqService.EXTRA_SILENT_TOAST, true))
+            BackupManager.resetSettings(this)
+            startService(Intent(this, EqService::class.java).setAction(EqService.ACTION_RELOAD_PREFS))
+            android.widget.Toast.makeText(this, getString(R.string.settings_reset_done), android.widget.Toast.LENGTH_SHORT).show()
+            reloadFromPrefs()
+        }
+        dialog.show()
+    }
+
     private fun launchBackupExport() {
         val intent = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
             addCategory(android.content.Intent.CATEGORY_OPENABLE)
@@ -3363,6 +3418,7 @@ class  MainActivity : AppCompatActivity() {
         findViewById<View>(R.id.backupRestoreCard).setOnClickListener {
             showBackupRestoreDialog()
         }
+        findViewById<View>(R.id.resetSettingsCard).setOnClickListener { showResetSettingsDialog() }
 
         // Audio Effects & Misc Settings — groups Channel Settings, Pipeline, Gain Reduction.
         findViewById<View>(R.id.audioMiscCard).setOnClickListener {

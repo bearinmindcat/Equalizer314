@@ -47,6 +47,19 @@ object BackupManager {
         return root.toString(2)
     }
 
+    /** Back to a fresh install's settings (issue #156): every settings file is cleared, the preset pool is kept. */
+    fun resetSettings(context: Context) {
+        for (file in PREF_FILES) {
+            if (file == "custom_presets") continue
+            val prefs = context.getSharedPreferences(file, Context.MODE_PRIVATE)
+            val editor = prefs.edit()
+            // One-time upgrade passes already ran; clearing their flags would make a reset look like an old install (auto gain on).
+            for (key in prefs.all.keys) if (key !in MIGRATION_FLAGS) editor.remove(key)
+            editor.commit()
+        }
+    }
+    private val MIGRATION_FLAGS = setOf("autoGainDefaultMigrated", "sessionPowerMigrated", "tableFillersStripped")
+
     /** True when the document was a valid backup and got applied; the caller reloads UI/state afterwards. */
     fun importAll(context: Context, json: String): Boolean {
         val root = try { JSONObject(json) } catch (_: Exception) { return false }

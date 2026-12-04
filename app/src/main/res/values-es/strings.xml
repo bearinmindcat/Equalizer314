@@ -465,6 +465,10 @@
     <string name="vs_needs_system_wide">Primero cambia Entrada de canal a Todo el sistema</string>
     <string name="vs_needs_no_compat">Primero desactiva Compatibilidad de salida de audio</string>
     <string name="reverb_unavailable">La reverberación no está disponible en este teléfono</string>
+    <string name="reset_settings">Restablecer ajustes</string>
+    <string name="reset_settings_desc">Vuelve todos los ajustes a los valores predeterminados. Los presets guardados se conservan.</string>
+    <string name="reset_settings_confirm">Todos los ajustes, incluidas las asignaciones de dispositivos y apps, vuelven a como estaban al instalar la app. El EQ se apaga. Tus presets guardados se conservan.</string>
+    <string name="settings_reset_done">Ajustes restablecidos</string>
     <string name="vs_needs_record_permission">El sonido envolvente virtual necesita el permiso de grabación de audio</string>
     <string name="vs_unsupported_file">No se puede usar este archivo (%1$s)</string>
     <string name="vs_notif_title">Sonido envolvente virtual activado</string>
