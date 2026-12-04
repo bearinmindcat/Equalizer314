@@ -237,6 +237,7 @@ class EqStateManager(
         rebuildSlots(bothBandSlots, bothEq, eqPrefs.getSavedSlots())
         rebuildSlots(leftBandSlots, leftEq, eqPrefs.getSavedLeftSlots())
         rebuildSlots(rightBandSlots, rightEq, eqPrefs.getSavedRightSlots())
+        rebuildSlots(sharedBandSlots, sharedEq, eqPrefs.getSavedSharedSlots())
     }
 
     /** Populate [target] with exactly one slot per band in [eq]: use [saved] when it matches the band count, else a sequential 0,1,2,… layout (always valid, never out of range). */
@@ -393,6 +394,11 @@ class EqStateManager(
 
     /** Channel Side EQ switch: on enable, fork the current shared EQ into leftEq/rightEq (identical start) with L as the editing target; on disable, flip back to the "both" EQ. */
     fun setChannelSideEqEnabled(enabled: Boolean) {
+        // Turning off: save L, R and Both as they are now, so turning back on restores them and not an older save (issue #157).
+        if (!enabled && eqPrefs.getChannelSideEqEnabled()) {
+            syncBothBands()
+            persistLeftRightIfCse()
+        }
         // Persist first — the gear's paint and the L/R tap guards read this pref.
         eqPrefs.saveChannelSideEqEnabled(enabled)
         // Both view ends with either toggle, else bandSlots stays on the shared layer (issue #104).

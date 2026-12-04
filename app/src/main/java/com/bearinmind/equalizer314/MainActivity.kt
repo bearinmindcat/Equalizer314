@@ -2677,9 +2677,12 @@ class  MainActivity : AppCompatActivity() {
                     eq.addBand(defaultFreqs[i], 0f, com.bearinmind.equalizer314.dsp.BiquadFilter.FilterType.BELL)
                 }
                 stateManager.eqPrefs.saveState(eq)
-                // Reset wipes the shared EQ — drop any stored L/R divergence so re-enabling CSE forks from the fresh defaults.
-                stateManager.eqPrefs.clearLeftRightBands()
+                val cse = stateManager.eqPrefs.getChannelSideEqEnabled()
+                // CSE off: reset wipes the shared EQ, so drop any stored L/R divergence and re-enabling CSE forks from the fresh defaults.
+                if (!cse) stateManager.eqPrefs.clearLeftRightBands()
                 stateManager.initBandSlots()
+                // CSE on: only the shown layer was reset; save all three so L/R/Both keep it after CSE is toggled (issue #157).
+                if (cse) stateManager.persistLeftRightIfCse()
                 // Redraw every view and move the selection onto a band that still exists (issue #129); pushes the EQ too.
                 refreshEqViews()
                 if (stateManager.currentEqUiMode == EqUiMode.TABLE) {
