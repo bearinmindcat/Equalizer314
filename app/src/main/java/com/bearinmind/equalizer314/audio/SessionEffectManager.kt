@@ -311,10 +311,10 @@ class SessionEffectManager(private val context: Context) {
         }
     }
 
-    /** Re-apply persisted reverb params everywhere; handles the toggle's attach/detach transitions. */
+    /** Re-apply persisted reverb params everywhere; handles the toggle's attach/detach transitions. False when the phone refused to create a reverb. */
     @Synchronized
-    fun applyReverbParamsToAll() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+    fun applyReverbParamsToAll(): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true
         // Reverb follows the EQ's routing: per session in Session-based, session 0 in System-wide; power off keeps it off (issue #127).
         val reverbOn = eqPrefs.isAudioEffectEnabled(EFFECT_REVERB_NAME) && eqPrefs.getPowerState()
         if (!reverbOn) {
@@ -322,7 +322,7 @@ class SessionEffectManager(private val context: Context) {
                 try { r.release() } catch (_: Throwable) {}
             }
             reverbs.clear()
-            return
+            return true
         }
         val sessionMode = eqPrefs.usesSessionProcessing()
         val wanted: Set<Int> = if (sessionMode) {
@@ -335,8 +335,9 @@ class SessionEffectManager(private val context: Context) {
             reverbs.remove(sid)?.let { try { it.release() } catch (_: Throwable) {} }
         }
         // Attach any that are missing.
+        var allAttached = true
         for (sid in wanted) {
-            if (sid !in reverbs) attachReverbLocked(sid)
+            if (sid !in reverbs && !attachReverbLocked(sid)) allAttached = false
         }
         // Push current params into every attached reverb.
         for ((_, r) in reverbs) {
@@ -344,13 +345,15 @@ class SessionEffectManager(private val context: Context) {
                 Log.w(TAG, "Reverb param push failed", t)
             }
         }
+        return allAttached
     }
 
-    private fun attachReverbLocked(sessionId: Int) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
+    /** False when the reverb couldn't be created (phones whose audio HAL has no insert reverb, issues #142/#153). */
+    private fun attachReverbLocked(sessionId: Int): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return true
         // Allow session 0 (global output mix); only reject negative/synthetic ids.
-        if (sessionId < 0) return
-        if (sessionId in reverbs) return
+        if (sessionId < 0) return true
+        if (sessionId in reverbs) return true
         reverbs.remove(sessionId)?.let {
             try { it.release() } catch (_: Throwable) {}
         }
@@ -358,7 +361,7 @@ class SessionEffectManager(private val context: Context) {
             // INSERT reverb impl — the SDK ctor's auxiliary variant only hears attachAuxEffect sends (silent system-wide).
             val ctor = insertReverbCtor ?: run {
                 Log.w(TAG, "Insert reverb unavailable (reflection blocked) — session=$sessionId")
-                return
+                return false
             }
             val fx = ctor.newInstance(
                 EFFECT_TYPE_NULL_UUID, INSERT_ENV_REVERB_UUID, Integer.MAX_VALUE, sessionId,
@@ -368,8 +371,10 @@ class SessionEffectManager(private val context: Context) {
             fx.enabled = true
             reverbs[sessionId] = fx
             Log.d(TAG, "Attached INSERT reverb session=$sessionId")
+            return true
         } catch (t: Throwable) {
             Log.w(TAG, "Could not attach reverb to session $sessionId", t)
+            return false
         }
     }
 

@@ -464,6 +464,7 @@
     <string name="vs_choose_hrir_first">Escolha um arquivo HRIR primeiro</string>
     <string name="vs_needs_system_wide">Primeiro mude a Entrada de canal para Todo o sistema</string>
     <string name="vs_needs_no_compat">Primeiro desative Compatibilidade de saída de áudio</string>
+    <string name="reverb_unavailable">A reverberação não está disponível neste telefone</string>
     <string name="vs_needs_record_permission">O som surround virtual precisa da permissão de gravação de áudio</string>
     <string name="vs_unsupported_file">Não é possível usar este arquivo (%1$s)</string>
     <string name="vs_notif_title">Som surround virtual ligado</string>

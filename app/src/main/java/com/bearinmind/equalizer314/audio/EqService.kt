@@ -78,6 +78,8 @@ class EqService : Service() {
         const val ACTION_APPLY_ROUTING_MODE = "com.bearinmind.equalizer314.APPLY_ROUTING_MODE"
         /** Reverb prefs changed — push to every attached per-session reverb. */
         const val ACTION_APPLY_REVERB = "com.bearinmind.equalizer314.APPLY_REVERB"
+        /** Set by the pipeline switch, so only turning reverb on (not every slider push) reports a phone without reverb. */
+        const val EXTRA_REVERB_TOGGLED_ON = "reverb_toggled_on"
         /** PlaybackListenerService result bundle: package → int[] session IDs. */
         const val ACTION_PLAYBACK_DETECTED = "com.bearinmind.equalizer314.PLAYBACK_DETECTED"
         const val EXTRA_DETECTED_BUNDLE = "detected_bundle"
@@ -983,7 +985,10 @@ class EqService : Service() {
             }
             ACTION_APPLY_REVERB -> {
                 if (!safeStartForeground()) return START_NOT_STICKY
-                sessionEffects?.applyReverbParamsToAll()
+                val attached = sessionEffects?.applyReverbParamsToAll() ?: true
+                if (!attached && intent?.getBooleanExtra(EXTRA_REVERB_TOGGLED_ON, false) == true) {
+                    android.widget.Toast.makeText(this, R.string.reverb_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                }
                 return START_STICKY
             }
             ACTION_RELEASE_DETECTED -> {

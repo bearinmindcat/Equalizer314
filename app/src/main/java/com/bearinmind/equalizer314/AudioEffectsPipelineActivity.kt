@@ -115,6 +115,7 @@ class AudioEffectsPipelineActivity : AppCompatActivity() {
                     // Let the service attach/release per-session reverbs to match the new toggle state
                     val intent = android.content.Intent(this, com.bearinmind.equalizer314.audio.EqService::class.java)
                         .setAction(com.bearinmind.equalizer314.audio.EqService.ACTION_APPLY_REVERB)
+                        .putExtra(com.bearinmind.equalizer314.audio.EqService.EXTRA_REVERB_TOGGLED_ON, newState)
                     try {
                         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                             startForegroundService(intent)
