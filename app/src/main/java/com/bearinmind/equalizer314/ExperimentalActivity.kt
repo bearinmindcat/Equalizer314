@@ -594,6 +594,8 @@ class ExperimentalActivity : AppCompatActivity() {
             !com.bearinmind.equalizer314.state.HrirLibrary.exists(this, eqPrefs.getVirtualSurroundHrir()) -> R.string.vs_choose_hrir_first
             // Session mode keeps per-app DPs on the very sessions the capture mutes.
             eqPrefs.getAudioRoutingMode() == 1 -> R.string.vs_needs_system_wide
+            // Compatibility mode puts the EQ on each app's session too, the same clash.
+            eqPrefs.getOutputSessionCompatibility() -> R.string.vs_needs_no_compat
             else -> null
         }
         if (problem != null) {
