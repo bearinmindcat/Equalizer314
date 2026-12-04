@@ -1,0 +1,7 @@
+Added Reset settings option that keeps your saved presets - issue #156
+Fixed Channel Side EQ changes coming back after turning it off and on - issue #157
+Fixed compressor turning off after pausing or changing tracks on some phones - issue #154
+Fixed reverb doing nothing on phones that don't support it, it now says so - issue #153
+Fixed restoring a backup getting overwritten by the EQ on screen - issue #152
+
+Fixed Virtual Surround starting while Audio output compatibility is on
