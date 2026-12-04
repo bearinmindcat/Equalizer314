@@ -251,10 +251,7 @@ class  MainActivity : AppCompatActivity() {
                 android.widget.Toast.makeText(this, getString(R.string.backup_restored), android.widget.Toast.LENGTH_SHORT).show()
                 // Rebuild the live DSP from the restored settings before the UI reloads.
                 startService(Intent(this, EqService::class.java).setAction(EqService.ACTION_RELOAD_PREFS))
-                // Re-apply the restored theme choice, then recreate so all screens, presets, and bindings reload from the new prefs.
-                EqApp.themeStamp++
-                EqApp.applyNightMode(this)
-                recreate()
+                reloadFromPrefs()
             } else {
                 android.widget.Toast.makeText(this, getString(R.string.not_a_valid_backup), android.widget.Toast.LENGTH_SHORT).show()
             }
@@ -262,6 +259,17 @@ class  MainActivity : AppCompatActivity() {
             android.widget.Toast.makeText(this, getString(R.string.restore_failed, e.message), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
+
+    /** After the prefs were replaced (restore, reset): re-apply the theme and recreate, without the teardown saving the old in-memory EQ over them (issue #152). */
+    private fun reloadFromPrefs() {
+        discardStateOnTeardown = true
+        EqApp.themeStamp++
+        EqApp.applyNightMode(this)
+        recreate()
+    }
+
+    /** Set when the prefs were just replaced: onPause/onStop must not write this screen's stale state back. */
+    private var discardStateOnTeardown = false
 
     private fun launchBackupExport() {
         val intent = android.content.Intent(android.content.Intent.ACTION_CREATE_DOCUMENT).apply {
@@ -5060,6 +5068,7 @@ class  MainActivity : AppCompatActivity() {
         // Release visualizer so other activities can use session 0
         visualizerHelper.stop()
         eqGraphView.spectrumRenderer = null
+        if (discardStateOnTeardown) return
         // Save simple EQ gains if in simple mode
         if (stateManager.currentEqUiMode == EqUiMode.SIMPLE) {
             simpleEqController.saveGains()
@@ -5071,10 +5080,12 @@ class  MainActivity : AppCompatActivity() {
     override fun onStop() {
         super.onStop()
         // onStop runs more reliably than onPause on abrupt teardown — persist here too.
-        if (stateManager.currentEqUiMode == EqUiMode.SIMPLE) {
-            simpleEqController.saveGains()
+        if (!discardStateOnTeardown) {
+            if (stateManager.currentEqUiMode == EqUiMode.SIMPLE) {
+                simpleEqController.saveGains()
+            }
+            stateManager.saveState()
         }
-        stateManager.saveState()
         if (stateManager.serviceBound) {
             try { unbindService(stateManager.serviceConnection) } catch (_: Exception) {}
             stateManager.serviceBound = false
