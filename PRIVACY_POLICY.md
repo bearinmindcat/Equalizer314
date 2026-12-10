@@ -42,7 +42,7 @@ The app declares only the following Android permissions. Each is used exclusivel
 | `android.permission.MODIFY_AUDIO_SETTINGS` | Required to register the `DynamicsProcessing` audio effect on global audio session 0, which is the mechanism by which the app provides system-wide equalization. |
 | `android.permission.RECORD_AUDIO` | Used **only** to feed Android's `Visualizer` API, which drives the on-screen real-time spectrum analyzer and the multiband compressor / limiter gain-reduction visualizations. Audio samples are processed frame-by-frame in memory and discarded. **Samples are never saved to disk, never copied off the device, and never transmitted anywhere.** The app cannot transmit them because it has no `INTERNET` permission. |
 | `android.permission.FOREGROUND_SERVICE` | Required to run the equalizer engine as a foreground service so Android does not terminate it while other apps play audio. |
-| `android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK` | Android 14+ service-type declaration matching the foreground service's audio-processing role. |
+| `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` | Android 14+ service-type declaration matching the foreground service's audio-processing role. |
 | `android.permission.POST_NOTIFICATIONS` | Required on Android 13+ to show the foreground service's ongoing notification (which lets you turn the EQ off from the notification shade). |
 
 The app does **not** request:
