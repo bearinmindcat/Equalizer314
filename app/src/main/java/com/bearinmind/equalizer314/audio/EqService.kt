@@ -287,7 +287,8 @@ class EqService : Service() {
         val prefs = EqPreferencesManager(this)
         if (prefs.usesSessionProcessing()) return   // Session-based: no global DP
         if (!prefs.getPowerState()) return              // EQ powered off
-        if (!dynamicsManager.isActive) return
+        // DP never came up (early boot) - retry, throttled inside.
+        if (!dynamicsManager.isActive) { restoreDpIfPowerOn("Watchdog"); return }
         if (!dynamicsManager.hasLostControl()) return
         if (!dynamicsManager.reclaimCooldownElapsed()) return
         if (dynamicsManager.reEnableInPlace()) {
